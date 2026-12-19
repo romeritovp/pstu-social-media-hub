@@ -1,11 +1,12 @@
 /* Gerador de Banners: post de feed (1080×1350 ou 1080×1080) a partir de uma matéria.
-   Estilo dos banners do Opinião Socialista: foto cheia, aba com logo + /editoria,
-   pílula de autor ou chamada, título em caixa alta, linha fina serifada e rodapé. */
+   Estilo dos banners do Opinião Socialista: foto na largura da peça, presa no topo, fundindo-se
+   num fundo sólido (preto ou branco); aba com logo + /editoria, pílula de autor ou chamada,
+   título em caixa alta, linha fina serifada e rodapé. */
 
 import { $, store } from '../assets/js/core/dom.js';
 import { createPostBrowser } from '../assets/js/core/seletor.js';
 import { loadFeatureImage, loadImg, mainTag, authorName, plainText } from '../assets/js/core/ghost.js';
-import { mix, onColor, wrap, clampLines, drawCover, loadFonts } from '../assets/js/core/canvas.js';
+import { mix, rgba, onColor, wrap, clampLines, loadFonts } from '../assets/js/core/canvas.js';
 import { COR, PALETA, EDITORIAS, LOGO_URL, EMBLEMA_URL, loadSvg, tint, editoriaFromTag, editoriaByName } from '../assets/js/core/marca.js';
 import { buildUtm } from '../assets/js/core/utm.js';
 import { downloadPNG, safeFilename } from '../assets/js/core/exportar.js';
@@ -24,6 +25,11 @@ const M = {
   footerSize: 27, footerBottom: 52,
   titleMin: 52, titleMaxAuto: 116, titleMaxLines: 4,
 };
+/* Fundo da peça e cores do texto que vão sobre ele */
+const FUNDOS = {
+  preto:  { bg: '#0d0d0d', text: '#ffffff', fina: 'rgba(255,255,255,0.92)', foot: 'rgba(255,255,255,0.9)', toward: '#ffffff', tomMix: 0.62 },
+  branco: { bg: '#ffffff', text: '#111111', fina: 'rgba(17,17,17,0.88)',    foot: 'rgba(17,17,17,0.85)',  toward: '#000000', tomMix: 0.2 },
+};
 const FONT = {
   titulo: s => `700 ${s}px Oswald`,
   serif: s => `400 ${s}px "Source Serif 4"`,
@@ -39,11 +45,13 @@ const st = {
   chCor: prefs.chCor || COR.vermelho,
   badge: 'autor',
   finaCor: prefs.finaCor || 'branco',
+  fundo: FUNDOS[prefs.fundo] ? prefs.fundo : 'preto',
 };
+const F_ = () => FUNDOS[st.fundo];
 
 function savePrefs() {
   store.setJSON('banner_prefs', {
-    formato: st.formato, chCor: st.chCor, finaCor: st.finaCor,
+    formato: st.formato, chCor: st.chCor, finaCor: st.finaCor, fundo: st.fundo,
     showSite: $('#showSite').checked, perfil: $('#perfil').value, camp: $('#camp').value,
   });
 }
@@ -57,6 +65,7 @@ const edSwatches = swatches($('#swEd'), { options: PALETA, value: st.edCor, onCh
 swatches($('#swCh'), { options: PALETA, value: st.chCor, onChange: v => { st.chCor = v; savePrefs(); draw(); } });
 const badgeSeg = segmented($('#badgeMode'), { value: st.badge, onChange: v => { st.badge = v; syncBadge(); draw(); } });
 segmented($('#finaCor'), { value: st.finaCor, onChange: v => { st.finaCor = v; savePrefs(); draw(); } });
+segmented($('#fundo'), { value: st.fundo, onChange: v => { st.fundo = v; savePrefs(); draw(); } });
 
 $('#editorias').append(...EDITORIAS.map(e => Object.assign(document.createElement('option'), { value: e.nome })));
 
@@ -93,12 +102,19 @@ async function choose(post) {
   $('#titulo').value = post.title;
   $('#fina').value = post.custom_excerpt || '';
   $('#showFina').checked = !!post.custom_excerpt;
-  $('#credito').value = plainText(post.feature_image_caption).replace(/^(fotos?|imagem)\s*:\s*/i, '').slice(0, 48);
+  $('#credito').value = creditFrom(plainText(post.feature_image_caption));
   $('#px').value = 50; $('#py').value = 30; $('#zoom').value = 100; $('#upPhoto').value = '';
   st.img = null;
   draw(); link();
   const img = await loadFeatureImage(post);
   if (st.post === post) { st.img = img; draw(); }
+}
+
+/** Da legenda da foto, só o crédito: o que vem depois do último "Foto"/"Imagem"/"Crédito".
+    "Novo primeiro-ministro, Gadi Eisenkot Foto Elad Malka" → "Elad Malka". Sem marcador, a legenda toda. */
+function creditFrom(caption) {
+  const m = caption.match(/^.*\b(?:fotos?|imagem|cr[ée]dito)\b\s*[:\-–]?\s*(.+)$/is);
+  return (m ? m[1] : caption).trim().slice(0, 48);
 }
 
 /* ==========================================================================
@@ -171,7 +187,7 @@ function drawTitle(T, top) {
       ctx.fillRect(x0, base - cap - padY, x1 - x0, cap + padY * 2);
       j = k;
     }
-    line.words.forEach((w, j) => { ctx.fillStyle = w.hl ? onColor(st.edCor) : '#ffffff'; ctx.fillText(w.t, xs[j], base); });
+    line.words.forEach((w, j) => { ctx.fillStyle = w.hl ? onColor(st.edCor) : F_().text; ctx.fillText(w.t, xs[j], base); });
   });
 }
 
@@ -188,7 +204,7 @@ function layoutFina(maxLines) {
 function drawFina(F, top) {
   if (!F.lines.length) return;
   ctx.font = FONT.serif(F.size);
-  ctx.fillStyle = st.finaCor === 'tom' ? mix(st.edCor, '#ffffff', 0.62) : 'rgba(255,255,255,0.92)';
+  ctx.fillStyle = st.finaCor === 'tom' ? mix(st.edCor, F_().toward, F_().tomMix) : F_().fina;
   ctx.textAlign = 'center';
   F.lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * F.size * F.lh + F.size * 0.95));
   ctx.textAlign = 'left';
@@ -264,13 +280,18 @@ function drawFooter(items, h) {
   if (!items.length) return;
   const avail = W - 2 * M.margin, minGap = 40;
   // encolhe a fonte até tudo caber numa linha, com folga entre os itens
-  let size = M.footerSize, ws;
-  for (; size >= 20; size--) {
-    ctx.font = FONT.sans(size);
-    ws = items.map(t => ctx.measureText(t).width);
-    if (ws.reduce((a, b) => a + b, 0) + minGap * (items.length - 1) <= avail) break;
+  const total = () => ws.reduce((a, b) => a + b, 0) + minGap * (items.length - 1);
+  let size = M.footerSize + 1, ws;
+  do { size--; ctx.font = FONT.sans(size); ws = items.map(t => ctx.measureText(t).width); }
+  while (size > 20 && total() > avail);
+  // ainda não coube: corta o item mais longo (em geral o crédito) com reticências
+  while (total() > avail) {
+    const i = ws.indexOf(Math.max(...ws));
+    items[i] = items[i].replace(/\s*\S*…?$/, '') + '…';
+    ws[i] = ctx.measureText(items[i]).width;
+    if (items[i].length < 4) break;
   }
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.fillStyle = F_().foot;
   const y = h - M.footerBottom, xs = [];
   if (items.length === 1) xs.push((W - ws[0]) / 2);
   else {
@@ -290,11 +311,13 @@ function render() {
   const h = cv.height;
   ctx.clearRect(0, 0, W, h);
 
-  // 1. foto
-  if (st.img) drawCover(ctx, st.img, 0, 0, W, h, { posX: num('#px'), posY: num('#py'), zoom: num('#zoom') / 100 });
+  // 1. fundo sólido + foto na largura da peça (zoom 100% = largura), presa no topo
+  const fd = F_();
+  ctx.fillStyle = fd.bg; ctx.fillRect(0, 0, W, h);
+  let photoBottom = h;
+  if (st.img) photoBottom = drawPhoto(h);
   else {
-    ctx.fillStyle = '#1d1d1d'; ctx.fillRect(0, 0, W, h);
-    ctx.fillStyle = '#6b6b6b'; ctx.font = FONT.sans(34); ctx.textAlign = 'center';
+    ctx.fillStyle = st.fundo === 'preto' ? '#6b6b6b' : '#9a9a9a'; ctx.font = FONT.sans(34); ctx.textAlign = 'center';
     ctx.fillText(st.post ? 'Sem foto: envie uma nos ajustes' : 'Escolha uma matéria', W / 2, h * 0.32);
     ctx.textAlign = 'left';
   }
@@ -319,13 +342,12 @@ function render() {
   const top = bottom - (F.h ? F.h + M.finaGap : 0) - T.h - badgeH;
   hint(T);
 
-  // 3. degradê para o texto ler bem sobre a foto
-  const s = num('#shade') / 100, g0 = top - 460;
-  const g = ctx.createLinearGradient(0, g0, 0, Math.min(h, top + 160));
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(0.55, `rgba(0,0,0,${0.72 * s})`);
-  g.addColorStop(1, `rgba(0,0,0,${0.96 * s})`);
-  ctx.fillStyle = g; ctx.fillRect(0, g0, W, h - g0);
+  // 3. degradê na cor do fundo: funde a base da foto e garante leitura do texto
+  if (st.img) {
+    if (photoBottom < h) fade(photoBottom - Math.min(320, photoBottom * 0.45), photoBottom, 1);
+    const s = num('#shade') / 100, g0 = top - 460;
+    fade(g0, Math.min(h, top + 160), s, true);
+  }
 
   // 4. elementos
   drawTab();
@@ -334,6 +356,26 @@ function render() {
   if (T.lines.length) { drawTitle(T, y); y += T.h; }
   if (F.h) drawFina(F, y + M.finaGap);
   drawFooter(foot, h);
+}
+
+/** Foto com largura = peça × zoom. Presa no topo; a posição vertical só age se ela passar da altura. */
+function drawPhoto(h) {
+  const img = st.img, zoom = num('#zoom') / 100;
+  const dw = W * zoom, dh = img.height * dw / img.width;
+  const dx = (W - dw) * num('#px') / 100;
+  const dy = dh > h ? (h - dh) * num('#py') / 100 : 0;
+  ctx.drawImage(img, dx, dy, dw, dh);
+  return Math.min(h, dy + dh);
+}
+
+/** Degradê vertical do transparente até a cor do fundo; abaixo de y1 o fundo fica sólido. */
+function fade(y0, y1, strength, soft = false) {
+  const bg = F_().bg, g = ctx.createLinearGradient(0, y0, 0, y1);
+  g.addColorStop(0, rgba(bg, 0));
+  if (soft) g.addColorStop(0.55, rgba(bg, 0.72 * strength));
+  g.addColorStop(1, rgba(bg, (soft ? 0.96 : 1) * strength));
+  ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0);
+  ctx.fillStyle = rgba(bg, (soft ? 0.96 : 1) * strength); ctx.fillRect(0, y1, W, cv.height - y1);
 }
 
 function hint(T) {

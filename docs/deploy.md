@@ -10,7 +10,7 @@
 
 1. Envie todos os arquivos do repositório por FTP ou pelo gerenciador de arquivos do cPanel/hPanel (pode ser uma subpasta, ex.: `/hub/`).
 2. No servidor, copie `config.example.php` para `config.php` e preencha `CONTENT_KEY`.
-3. **Imagens de compartilhamento:** as tags `og:image` usam caminhos relativos. Facebook, WhatsApp e X exigem endereço completo; quando o domínio estiver definido, troque `assets/img/…` por `https://seu-dominio/assets/img/…` nas 5 páginas e teste no [depurador do Facebook](https://developers.facebook.com/tools/debug/).
+3. **Imagens de compartilhamento:** as tags `og:image` das 5 páginas usam o endereço completo de produção (`https://apps.romeritopontes.com.br/pstu/assets/img/…`), porque Facebook, WhatsApp e X não aceitam caminho relativo. Se o Hub mudar de endereço, troque nas 5 páginas e teste no [depurador do Facebook](https://developers.facebook.com/tools/debug/).
 4. Abra o endereço: a página inicial lista as ferramentas. Entre em `/banner/`, `/story/`, `/links/` e `/qrcode/` e confira se as matérias carregam.
 
 ## Atualizações

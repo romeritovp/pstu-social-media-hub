@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="Social Media Hub">
 <meta property="og:title" content="Gerar banner · Social Media Hub">
 <meta property="og:description" content="Post de feed com foto, editoria, título e linha fina, a partir das matérias do Opinião Socialista.">
-<meta property="og:image" content="../assets/img/home/banner.jpg">
+<meta property="og:image" content="https://apps.romeritopontes.com.br/pstu/assets/img/home/banner.jpg">
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="600">
 <meta name="twitter:card" content="summary_large_image">
@@ -134,7 +134,7 @@
         <div class="field">
           <span class="field__label" id="finaCorL">Cor</span>
           <div class="segmented" id="finaCor" role="group" aria-labelledby="finaCorL">
-            <button type="button" data-value="branco">Branco</button>
+            <button type="button" data-value="branco">Neutra</button>
             <button type="button" data-value="tom">Tom da editoria</button>
           </div>
         </div>
@@ -142,8 +142,20 @@
     </details>
 
     <details class="section" open>
-      <summary class="section__summary"><h2 class="section__title">Foto</h2></summary>
+      <summary class="section__summary"><h2 class="section__title">Foto e fundo</h2></summary>
       <div class="section__body">
+        <div class="field">
+          <span class="field__label" id="fundoL">Fundo</span>
+          <div class="segmented" id="fundo" role="group" aria-labelledby="fundoL">
+            <button type="button" data-value="preto">Preto, texto branco</button>
+            <button type="button" data-value="branco">Branco, texto preto</button>
+          </div>
+          <p class="field__hint">A foto ocupa a largura da peça, presa no topo, e se funde com o fundo.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="zoom">Zoom</label>
+          <input type="range" id="zoom" min="100" max="250" value="100">
+        </div>
         <div class="field">
           <label class="field__label" for="px">Posição horizontal</label>
           <input type="range" id="px" min="0" max="100" value="50">
@@ -153,11 +165,7 @@
           <input type="range" id="py" min="0" max="100" value="30">
         </div>
         <div class="field">
-          <label class="field__label" for="zoom">Zoom</label>
-          <input type="range" id="zoom" min="100" max="250" value="100">
-        </div>
-        <div class="field">
-          <label class="field__label" for="shade">Escurecimento</label>
+          <label class="field__label" for="shade">Degradê sobre a foto</label>
           <input type="range" id="shade" min="40" max="100" value="100">
         </div>
         <div class="field">

@@ -72,4 +72,5 @@ O próprio Hub tem identidade separada da do jornal:
 - [ ] Logo do PSTU além do logo do jornal? Quando usar cada um.
 - [ ] Hierarquia tipográfica: tamanhos mínimos de título e texto por formato.
 - [ ] Regras do chapéu (badge) e da assinatura (URL do site, @ do perfil).
-- [ ] Tratamento de foto: degradê, duotone, preto e branco.
+- [x] Banner: foto na largura, fundindo num fundo preto (padrão) ou branco.
+- [ ] Tratamento de foto: duotone, preto e branco.
