@@ -1,0 +1,91 @@
+/* Estilos de elementos HTML puros. Seletores com :where() têm especificidade zero,
+   para que qualquer classe de componente os sobrescreva sem briga. */
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Títulos da interface: discretos, sem caixa alta. Hierarquia por peso, não por tamanho. */
+:where(h1, h2, h3, h4) {
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+:where(a) {
+  color: inherit;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 0.2em;
+}
+:where(a):hover { text-decoration-color: currentColor; }
+
+:where(code, kbd, samp) { font-family: var(--font-mono); font-size: 0.9em; }
+
+::selection { background: var(--color-selection); }
+
+/* Foco: sempre visível no teclado, nunca no clique */
+:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- Campos de formulário ---------- */
+:where(
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+  select,
+  textarea
+) {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-w) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-field);
+  color: var(--color-text);
+  font-size: var(--field-font);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+:where(input, select, textarea):hover:not(:disabled, :focus) { border-color: var(--color-text-faint); }
+:where(input, select, textarea):focus-visible { border-color: var(--color-focus); outline-offset: -1px; outline-width: 1px; }
+
+:where(textarea) { min-height: 4.5rem; padding-block: var(--space-2); resize: vertical; line-height: var(--leading-snug); }
+
+::placeholder { color: var(--color-text-faint); opacity: 1; }
+
+:where(input[type="range"]) {
+  width: 100%;
+  height: var(--control-h-sm);
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+:where(input[type="file"]) { width: 100%; font-size: var(--text-sm); color: var(--color-text-muted); }
+
+::file-selector-button {
+  min-height: var(--control-h);
+  margin-right: var(--space-3);
+  padding: 0 var(--space-3);
+  border: var(--border-w) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: var(--weight-medium) var(--text-md) var(--font-body);
+  cursor: pointer;
+}
+::file-selector-button:hover { background: var(--color-surface-hover); }
+
+:disabled { cursor: not-allowed; opacity: 0.45; }

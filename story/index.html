@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gerador de Stories · Social Media Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/hub.css">
+<style>
+/* Estilos exclusivos do gerador de story. O que for reaproveitável vai para assets/css/. */
+@layer page {
+  .story-frame { --frame-ratio: 0.5625; }
+
+  /* Áreas cobertas pela interface do Instagram */
+  .safe-area {
+    position: absolute;
+    inset-inline: 0;
+    display: none;
+    padding: var(--space-2);
+    color: #fff;
+    font-size: var(--text-xs);
+    pointer-events: none;
+  }
+  .story-frame.show-guides .safe-area { display: block; }
+  .safe-area--top    { top: 0;    height: 13%; background: rgb(35 131 226 / 0.3); }
+  .safe-area--bottom { bottom: 0; height: 13%; background: rgb(35 131 226 / 0.3); }
+  .safe-area--sticker {
+    top: 80.5%;
+    inset-inline: 20%;
+    height: 6.5%;
+    padding-top: 2%;
+    border: 2px dashed rgb(255 255 255 / 0.85);
+    border-radius: var(--radius-md);
+    background: rgb(0 0 0 / 0.15);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .story-frame { width: min(100%, 26rem); }
+  }
+}
+</style>
+</head>
+<body class="app">
+<header class="topbar">
+  <a class="topbar__brand" href="../">Social Media Hub</a>
+  <span class="topbar__sep" aria-hidden="true">/</span>
+  <h1 class="topbar__title">Gerador de Stories</h1>
+  <p class="topbar__desc">Matérias do Opinião Socialista → story 1080×1920 + link com UTM</p>
+</header>
+
+<main class="workspace">
+  <section class="pane stack workspace__browse" id="browse" aria-labelledby="browseT">
+    <h2 class="pane__title" id="browseT">Matérias</h2>
+    <div class="field">
+      <label class="visually-hidden" for="q">Buscar pelo título</label>
+      <input type="search" id="q" placeholder="Buscar pelo título">
+    </div>
+    <div class="field">
+      <label class="field__label" for="tag">Editoria</label>
+      <input type="text" id="tag" placeholder="ex.: nacional" autocapitalize="none" spellcheck="false">
+      <p class="field__hint">Slug da tag. Opcional.</p>
+    </div>
+    <div class="post-list" id="list" aria-live="polite"></div>
+    <button type="button" class="btn btn--block" id="more" hidden>Carregar mais</button>
+  </section>
+
+  <section class="stage workspace__stage" aria-label="Pré-visualização do story">
+    <div class="stage__frame story-frame" id="frame">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="safe-area safe-area--top">Área coberta pela barra do Instagram</div>
+      <div class="safe-area safe-area--sticker">Sugestão: posição do sticker de link</div>
+      <div class="safe-area safe-area--bottom">Área coberta pelo campo de resposta</div>
+    </div>
+    <div class="stage__toolbar">
+      <label class="check"><input type="checkbox" id="guides"> Áreas seguras</label>
+      <div class="stage__actions">
+        <button type="button" class="btn" id="copy2">Copiar link</button>
+        <button type="button" class="btn btn--primary" id="dl">Baixar PNG</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane pane--flush workspace__controls" id="edit" aria-label="Ajustes">
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Layout</h2></summary>
+      <div class="section__body">
+        <div class="segmented" id="tpls" role="group" aria-label="Modelo">
+          <button type="button" data-t="foto" aria-pressed="false">Foto cheia</button>
+          <button type="button" data-t="manchete" aria-pressed="true">Manchete</button>
+          <button type="button" data-t="jornal" aria-pressed="false">Jornal</button>
+        </div>
+        <div class="field">
+          <span class="field__label" id="swBgL">Cor de fundo</span>
+          <div class="swatches" id="swBg" data-k="bg" role="group" aria-labelledby="swBgL"></div>
+          <p class="field__hint" id="bgHint"></p>
+        </div>
+        <button type="button" class="btn btn--sm self-start" id="rstCol">Restaurar cores deste layout</button>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Chapéu</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <label class="field__label" for="chapeu">Texto</label>
+          <input type="text" id="chapeu" maxlength="40">
+        </div>
+        <div class="field">
+          <span class="field__label" id="swBadgeL">Cor do badge</span>
+          <div class="swatches" id="swBadge" data-k="badge" role="group" aria-labelledby="swBadgeL"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Título</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <label class="field__label" for="titulo">Texto</label>
+          <textarea id="titulo" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="tSize">Tamanho</label>
+            <label class="check"><input type="checkbox" id="tAuto" checked> Automático</label>
+          </div>
+          <input type="range" id="tSize" min="44" max="160" value="110">
+          <p class="field__hint" id="tHint"></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Linha fina</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="fina">Texto</label>
+            <label class="check"><input type="checkbox" id="showFina" checked> Mostrar</label>
+          </div>
+          <textarea id="fina" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <label class="field__label" for="fSize">Tamanho</label>
+          <input type="range" id="fSize" min="28" max="56" value="40">
+          <p class="field__hint">Se não couber, a linha fina perde linhas e depois o título diminui. O texto nunca invade a chamada.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Chamada</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <label class="field__label" for="cta">Texto no rodapé</label>
+          <input type="text" id="cta" value="Leia a matéria completa no link">
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Foto</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <label class="field__label" for="px">Posição horizontal</label>
+          <input type="range" id="px" min="0" max="100" value="50">
+        </div>
+        <div class="field">
+          <label class="field__label" for="py">Posição vertical</label>
+          <input type="range" id="py" min="0" max="100" value="50">
+        </div>
+        <div class="field">
+          <label class="field__label" for="zoom">Zoom</label>
+          <input type="range" id="zoom" min="100" max="250" value="100">
+        </div>
+        <div class="field">
+          <label class="field__label" for="upPhoto">Trocar por um arquivo seu</label>
+          <input type="file" id="upPhoto" accept="image/*">
+        </div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary class="section__summary"><h2 class="section__title">Logo</h2></summary>
+      <div class="section__body">
+        <p class="field__hint" id="logoMsg">Carregando o logo…</p>
+        <div class="field">
+          <span class="field__label" id="swPlateL">Cor do selo</span>
+          <div class="swatches" id="swPlate" data-k="plate" role="group" aria-labelledby="swPlateL"></div>
+        </div>
+        <div class="field">
+          <span class="field__label" id="swLogoL">Cor do logo</span>
+          <div class="swatches" id="swLogo" data-k="logo" role="group" aria-labelledby="swLogoL"></div>
+          <p class="field__hint">O logo vem de <b>assets/marca/os_logo.svg</b>. Com uma cor escolhida, o desenho inteiro é pintado nela; "Original" mantém as cores do arquivo.</p>
+        </div>
+        <button type="button" class="btn btn--sm self-start" id="reLogo">Recarregar o logo</button>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Link com UTM</h2></summary>
+      <div class="section__body">
+        <div class="split">
+          <div class="field">
+            <label class="field__label" for="src">Origem</label>
+            <select id="src"><option>instagram</option><option>facebook</option><option>whatsapp</option></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="med">Mídia</label>
+            <input type="text" id="med" value="story">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="camp">Campanha: @ do perfil, sem o @</label>
+          <input type="text" id="camp" value="stories" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label class="field__label" for="cont">Conteúdo</label>
+          <input type="text" id="cont">
+          <p class="field__hint">Preenchido com o layout escolhido, para comparar no GA4 qual modelo traz mais visitas.</p>
+        </div>
+        <div class="output" id="out">Escolha uma matéria</div>
+        <button type="button" class="btn btn--block" id="copy">Copiar link</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<dialog class="dialog" id="dlg" aria-labelledby="dlgT">
+  <form class="dialog__body" id="fCopy" method="dialog">
+    <h2 class="dialog__title" id="dlgT">Em qual perfil isso será compartilhado?</h2>
+    <label class="input-prefix" for="handle"><span class="input-prefix__symbol" aria-hidden="true">@</span><input id="handle" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" placeholder="nomedoperfil" aria-label="Perfil, sem o @"></label>
+    <p class="field__hint">O perfil entra no <code>utm_campaign</code>, para o GA4 mostrar quantas visitas cada perfil trouxe.</p>
+    <div class="output" id="dlgOut"></div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" id="dlgCancel">Cancelar</button>
+      <button type="submit" class="btn btn--primary" id="dlgCopy" disabled>Copiar link</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+const PROXY = '../proxy.php';
+const W = 1080, H = 1920, RED = '#d71920';
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+
+const st = { post:null, tpl:'manchete', img:null, logo:null, page:1, pages:1, loading:false };
+
+/* ---------- cores ---------- */
+const PRESETS = ['#d71920','#7a0e13','#111111','#2b2b2b','#ffffff','#ffc72c','#1f4e79','#1e7a3c','#6a2c91'];
+const NAMES = { '#d71920':'Vermelho', '#7a0e13':'Vinho', '#111111':'Preto', '#2b2b2b':'Grafite', '#ffffff':'Branco', '#ffc72c':'Amarelo', '#1f4e79':'Azul', '#1e7a3c':'Verde (meio ambiente)', '#6a2c91':'Roxo (mulheres)' };
+const DEF = { foto:{bg:'#000000',badge:RED,logo:'#ffffff',plate:RED}, manchete:{bg:'#ffffff',badge:'#111111',logo:'#ffffff',plate:RED}, jornal:{bg:'#ffffff',badge:RED,logo:'#ffffff',plate:RED} };
+const colors = JSON.parse(JSON.stringify(DEF));
+const BG_HINT = { foto:'No modelo Foto cheia, a cor tinge o degradê sobre a foto.', manchete:'Cor do bloco abaixo da foto.', jornal:'Cor do fundo da página.' };
+function rgb(h){ const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function rgba(h, a){ const [r,g,b] = rgb(h); return `rgba(${r},${g},${b},${a})`; }
+function lum(h){ const c = rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126*c[0] + .7152*c[1] + .0722*c[2]; }
+const onColor = h => lum(h) > .4 ? '#111111' : '#ffffff';
+const near = (a, b) => rgb(a).reduce((s, v, i) => s + Math.abs(v - rgb(b)[i]), 0) < 60;
+const col = k => colors[st.tpl][k];
+function swatches(){
+  document.querySelectorAll('.swatches').forEach(box => {
+    const k = box.dataset.k, cur = col(k);
+    box.textContent = '';
+    if(k === 'logo'){
+      const o = document.createElement('button'); o.type = 'button'; o.className = 'swatch swatch--label'; o.textContent = 'Original';
+      o.setAttribute('aria-pressed', String(cur === 'orig'));
+      o.addEventListener('click', () => setColor(k, 'orig'));
+      box.append(o);
+    }
+    PRESETS.forEach(c => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'swatch'; b.style.setProperty('--swatch-color', c); b.title = NAMES[c] || c; b.dataset.c = c; b.setAttribute('aria-label', NAMES[c] || c);
+      b.setAttribute('aria-pressed', String(c === cur));
+      b.addEventListener('click', () => setColor(k, c));
+      box.append(b);
+    });
+    const inp = document.createElement('input');
+    inp.type = 'color'; inp.className = 'swatch swatch--custom'; inp.value = cur === 'orig' ? '#ffffff' : cur; inp.title = 'Outra cor'; inp.setAttribute('aria-label', 'Escolher outra cor');
+    inp.addEventListener('input', () => { colors[st.tpl][k] = inp.value; draw(); });
+    inp.addEventListener('change', () => setColor(k, inp.value));
+    box.append(inp);
+  });
+  $('#bgHint').textContent = BG_HINT[st.tpl];
+}
+function setColor(k, c){ colors[st.tpl][k] = c; store.set('os_colors', JSON.stringify(colors)); swatches(); draw(); }
+
+
+/* ---------- utilidades ---------- */
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k,v); }catch(e){} }
+};
+function ghostSize(url, w){
+  if(!url) return url;
+  return url.includes('/content/images/') && !url.includes('/size/') ? url.replace('/content/images/', `/content/images/size/w${w}/`) : url;
+}
+const viaProxy = url => `${PROXY}?action=img&url=${encodeURIComponent(url)}`;
+function loadImg(src){
+  return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
+}
+const fmtDate = s => new Date(s).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' });
+
+/* ---------- lista de matérias ---------- */
+async function fetchPosts(reset){
+  if(st.loading) return;
+  st.loading = true;
+  if(reset){ st.page = 1; $('#list').textContent = ''; }
+  const msg = document.createElement('div'); msg.className = 'notice'; msg.textContent = 'Carregando…';
+  $('#list').append(msg);
+  const p = new URLSearchParams({ action:'posts', page:st.page, q:$('#q').value.trim(), tag:$('#tag').value.trim() });
+  try{
+    const r = await fetch(`${PROXY}?${p}`);
+    const j = await r.json();
+    if(!r.ok) throw new Error(j.error || r.status);
+    msg.remove();
+    st.pages = j.meta?.pagination?.pages || 1;
+    if(!j.posts.length && reset){ msg.textContent = 'Nenhuma matéria encontrada.'; $('#list').append(msg); }
+    j.posts.forEach(addPost);
+    $('#more').hidden = st.page >= st.pages;
+    if(reset && j.posts[0] && !st.post) choose(j.posts[0], $('#list .post-card'));
+  }catch(e){
+    msg.className = 'notice notice--error';
+    msg.textContent = `Não consegui carregar as matérias (${e.message}). Confira se o proxy.php está no mesmo servidor e com a Content API Key configurada.`;
+  }
+  st.loading = false;
+}
+function addPost(p){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'post-card'; b.setAttribute('aria-pressed','false');
+  const im = document.createElement(p.feature_image ? 'img' : 'div');
+  if(p.feature_image){ im.src = viaProxy(ghostSize(p.feature_image, 300)); im.alt = ''; im.loading = 'lazy'; } im.className = 'post-card__img';
+  const t = document.createElement('div'); t.className = 'post-card__body';
+  const ti = document.createElement('span'); ti.className = 'post-card__title'; ti.textContent = p.title;
+  const sm = document.createElement('span'); sm.className = 'post-card__meta'; sm.textContent = `${fmtDate(p.published_at)} · ${p.primary_tag?.name || p.tags?.[0]?.name || 'sem tag'}`;
+  t.append(ti, sm); b.append(im, t);
+  b.addEventListener('click', () => choose(p, b));
+  $('#list').append(b);
+}
+async function choose(p, btn){
+  document.querySelectorAll('.post-card').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
+  st.post = p;
+  $('#chapeu').value = (p.primary_tag?.name || p.tags?.[0]?.name || '').toUpperCase();
+  $('#titulo').value = p.title;
+  $('#fina').value = p.custom_excerpt || '';
+  $('#showFina').checked = !!p.custom_excerpt;
+  ['#px','#py'].forEach(s => $(s).value = 50); $('#zoom').value = 100;
+  st.img = null; draw(); link();
+  if(p.feature_image){
+    try{ st.img = await loadImg(viaProxy(ghostSize(p.feature_image, 2000))); }
+    catch(e){ try{ st.img = await loadImg(viaProxy(p.feature_image)); }catch(e2){ st.img = null; } }
+    if(st.post === p) draw();
+  }
+}
+
+/* ---------- texto ---------- */
+function wrap(text, maxW){
+  const words = text.split(/\s+/).filter(Boolean), lines = [];
+  let line = '';
+  for(const w of words){
+    const test = line ? line + ' ' + w : w;
+    if(ctx.measureText(test).width > maxW && line){ lines.push(line); line = w; } else line = test;
+  }
+  if(line) lines.push(line);
+  return lines;
+}
+/* Encaixa título + linha fina numa caixa de altura availH, sem nunca passar dela.
+   Ordem: título no tamanho pedido (ou o maior possível no automático);
+   se não couber, a linha fina perde linhas; por último o título diminui. */
+function block(maxW, availH, tlh){
+  const title = $('#titulo').value.trim();
+  const fina = $('#showFina').checked ? $('#fina').value.trim() : '';
+  const auto = $('#tAuto').checked, want = auto ? 124 : +$('#tSize').value;
+  const soft = auto ? 64 : want, MIN = 44, fs = +$('#fSize').value, GAP = 28;
+  ctx.font = `400 ${fs}px "Source Sans 3"`;
+  const all = fina ? wrap(fina, maxW) : [];
+  let fl = all.slice();
+  const fH = n => n ? n * fs * 1.3 + GAP : 0;
+  const tl = sz => { ctx.font = `700 ${sz}px Oswald`; return wrap(title, maxW); };
+  const ok = (sz, L) => L.length * sz * tlh <= availH - fH(fl.length) && L.every(l => ctx.measureText(l).width <= maxW);
+  const done = (sz, L) => {
+    if(fl.length < all.length && fl.length){ fl[fl.length - 1] = fl[fl.length - 1].replace(/[\s,;:.]*$/, '') + '…'; }
+    $('#tHint').textContent = auto ? `Automático: ${sz} px` : (sz < want ? `Reduzido para ${sz} px para caber` : '');
+    if(auto) $('#tSize').value = sz;
+    return { s:sz, tl:L, fl, fs, tlh, tH:L.length * sz * tlh, fH:fH(fl.length) };
+  };
+  for(;;){
+    for(let sz = want; sz >= soft; sz -= 2){ const L = tl(sz); if(ok(sz, L)) return done(sz, L); }
+    if(!fl.length) break;
+    fl.pop();
+  }
+  for(let sz = soft; sz >= MIN; sz -= 2){ const L = tl(sz); if(ok(sz, L)) return done(sz, L); }
+  const L = tl(MIN);
+  return done(MIN, L.slice(0, Math.max(1, Math.floor(availH / (MIN * tlh)))));
+}
+function drawBlock(b, x, top, fg, alpha){
+  ctx.fillStyle = fg; ctx.font = `700 ${b.s}px Oswald`;
+  let y = lines(b.tl, x, top, b.s, b.tlh);
+  if(b.fl.length){ ctx.font = `400 ${b.fs}px "Source Sans 3"`; ctx.fillStyle = rgba(fg, alpha); y = lines(b.fl, x, y + 28, b.fs, 1.3); }
+  return y;
+}
+// desenha a partir do topo do bloco e devolve onde o bloco termina
+function lines(L, x, top, s, lh){ L.forEach((l, i) => ctx.fillText(l, x, top + s * .86 + i * s * lh)); return top + L.length * s * lh; }
+
+/* ---------- peças ---------- */
+function photo(x, y, w, h){
+  if(!st.img){
+    ctx.fillStyle = '#2a2a2a'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#777'; ctx.font = '600 40px "Source Sans 3"'; ctx.textAlign = 'center';
+    ctx.fillText(st.post ? 'Sem foto (envie uma ao lado)' : 'Escolha uma matéria', x + w / 2, y + h / 2); ctx.textAlign = 'left';
+    return;
+  }
+  const i = st.img, z = +$('#zoom').value / 100;
+  const sc = Math.max(w / i.width, h / i.height) * z;
+  const dw = i.width * sc, dh = i.height * sc;
+  const dx = x + (w - dw) * (+$('#px').value / 100), dy = y + (h - dh) * (+$('#py').value / 100);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.drawImage(i, dx, dy, dw, dh); ctx.restore();
+}
+/* ---------- logo (os_logo.svg na mesma pasta) ---------- */
+const LOGO_H = 84, LOGO_MAXW = 560, tintCache = {};
+function tinted(c){
+  if(tintCache[c]) return tintCache[c];
+  const r = st.logo.width / st.logo.height, h = LOGO_H * 3, w = Math.round(h * r);
+  const o = document.createElement('canvas'); o.width = w; o.height = h;
+  const x = o.getContext('2d');
+  x.drawImage(st.logo, 0, 0, w, h);
+  x.globalCompositeOperation = 'source-in'; x.fillStyle = c; x.fillRect(0, 0, w, h);
+  return tintCache[c] = o;
+}
+async function loadLogo(){
+  for(const k in tintCache) delete tintCache[k];
+  try{
+    const r = await fetch('../assets/marca/os_logo.svg', { cache:'no-cache' });
+    if(!r.ok) throw new Error(r.status);
+    const doc = new DOMParser().parseFromString(await r.text(), 'image/svg+xml');
+    const svg = doc.documentElement;
+    if(svg.nodeName.toLowerCase() !== 'svg') throw new Error('não é SVG');
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    if(vb.length === 4 && vb[3] > 0){ svg.setAttribute('height', 600); svg.setAttribute('width', Math.round(600 * vb[2] / vb[3])); }
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type:'image/svg+xml' }));
+    st.logo = await loadImg(url);
+    if(!st.logo.width || !st.logo.height) throw new Error('sem tamanho');
+    $('#logoMsg').textContent = 'Logo carregado.';
+  }catch(e){
+    st.logo = null;
+    $('#logoMsg').textContent = 'os_logo.svg não encontrado ou inválido: usando o logo em texto no lugar.';
+  }
+  draw();
+}
+/* Selo do logo: centralizado, encostado na borda de cima.
+   O logo fica na parte de baixo do selo (y 196–280), abaixo da linha do perfil do Instagram. */
+const PLATE_BOTTOM = 144;
+function brand(){
+  const c = col('logo'), plate = col('plate');
+  let w, h, draw;
+  if(st.logo){
+    const r = st.logo.width / st.logo.height;
+    h = LOGO_H; w = h * r; if(w > LOGO_MAXW){ w = LOGO_MAXW; h = w / r; }
+    const im = c === 'orig' ? st.logo : tinted(c);
+    draw = (x, y) => ctx.drawImage(im, x, y + (LOGO_H - h) / 2, w, h);
+  }else{
+    ctx.font = '700 64px Oswald'; const t = 'OPINIÃO SOCIALISTA';
+    w = ctx.measureText(t).width; h = LOGO_H;
+    draw = (x, y) => { ctx.font = '700 64px Oswald'; ctx.fillStyle = c === 'orig' ? onColor(plate) : c; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y + LOGO_H / 2 + 2); ctx.textBaseline = 'alphabetic'; };
+  }
+  const pw = w + 96, px = (W - pw) / 2, ly = PLATE_BOTTOM - 36 - LOGO_H;
+  ctx.fillStyle = plate;
+  ctx.beginPath(); ctx.roundRect(px, -24, pw, PLATE_BOTTOM + 24, 22); ctx.fill();
+  draw((W - w) / 2, ly);
+  return PLATE_BOTTOM;
+}
+function tagBox(text, x, y, bg, fg){
+  if(!text) return y;
+  ctx.font = '700 40px Oswald'; const tw = ctx.measureText(text).width;
+  ctx.fillStyle = bg; ctx.fillRect(x, y, tw + 36, 64);
+  ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, x + 18, y + 34); ctx.textBaseline = 'alphabetic';
+  return y + 64;
+}
+function cta(y, color){
+  const t = $('#cta').value.trim(); if(!t) return;
+  ctx.font = '600 38px "Source Sans 3"'; ctx.fillStyle = color; ctx.textAlign = 'center';
+  ctx.fillText(t, W / 2, y); ctx.textAlign = 'left';
+  ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(W/2 - 22, y + 30); ctx.lineTo(W/2, y + 52); ctx.lineTo(W/2 + 22, y + 30); ctx.stroke();
+}
+
+/* ---------- modelos (área segura: y 250–1670) ---------- */
+const T = {
+  foto(){
+    photo(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 700, 0, H);
+    const bg = col('bg'), fg = onColor(bg), bd = col('badge');
+    g.addColorStop(0, rgba(bg, 0)); g.addColorStop(.45, rgba(bg, .72)); g.addColorStop(1, rgba(bg, .92));
+    ctx.fillStyle = g; ctx.fillRect(0, 700, W, H - 700);
+    brand();
+    const ch = $('#chapeu').value.trim(), chH = ch ? 88 : 0;
+    const b = block(936, 1410 - 380 - chH, 1.08);
+    const y = 1410 - b.fH - b.tH - chH;
+    if(ch) tagBox(ch, 72, y, bd, onColor(bd));
+    drawBlock(b, 72, y + chH, fg, .88);
+    cta(1470, fg);
+  },
+  manchete(){
+    // no automático o bloco de cor começa em 1040; com tamanho manual ele sobe até 640 para caber
+    const bg = col('bg'), fg = onColor(bg), bd = col('badge');
+    const ch = $('#chapeu').value.trim(), head = ch ? 60 : 50;
+    const maxTop = $('#tAuto').checked ? 1040 : 680;
+    const b = block(936, 1410 - maxTop - head, 1.08);
+    const split = Math.min(1040, 1410 - b.tH - b.fH - head);
+    photo(0, 0, W, split);
+    brand();
+    ctx.fillStyle = bg; ctx.fillRect(0, split, W, H - split);
+    if(ch) tagBox(ch, 72, split - 40, bd, onColor(bd));
+    drawBlock(b, 72, split + head, fg, .92);
+    cta(1470, fg);
+  },
+  jornal(){
+    const bg = col('bg'), fg = onColor(bg), bd = col('badge');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    brand();
+    let y = 380;
+    const ch = $('#chapeu').value.trim();
+    if(ch){ y = tagBox(ch, 72, y, bd, onColor(bd)) + 26; }
+    // reserva pelo menos 320 px de altura para a foto
+    y = drawBlock(block(936, 1410 - 320 - 40 - y, 1.06), 72, y, fg, .75);
+    const py = y + 40;
+    photo(72, py, W - 144, 1410 - py);
+    cta(1470, fg);
+  }
+};
+
+let raf = 0;
+function draw(){
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => { ctx.clearRect(0, 0, W, H); T[st.tpl](); });
+}
+
+/* ---------- link UTM ---------- */
+const slugify = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9._]+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+function link(){
+  if(!st.post){ $('#out').textContent = 'Escolha uma matéria'; return ''; }
+  const u = new URL(st.post.url);
+  const p = { utm_source:$('#src').value, utm_medium:$('#med').value, utm_campaign:$('#camp').value, utm_content:$('#cont').value };
+  for(const [k, v] of Object.entries(p)){ const c = slugify(v || ''); if(c) u.searchParams.set(k, c); }
+  $('#out').textContent = u.toString();
+  return u.toString();
+}
+
+/* ---------- eventos ---------- */
+document.querySelectorAll('#tpls button').forEach(b => b.addEventListener('click', () => {
+  st.tpl = b.dataset.t;
+  document.querySelectorAll('#tpls button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  $('#cont').value = `layout-${st.tpl}`; swatches(); draw(); link();
+}));
+['#chapeu','#titulo','#fina','#cta','#px','#py','#zoom','#showFina','#tAuto','#fSize'].forEach(s => $(s).addEventListener('input', draw));
+$('#tSize').addEventListener('input', () => { $('#tAuto').checked = false; draw(); });
+$('#reLogo').addEventListener('click', loadLogo);
+$('#rstCol').addEventListener('click', () => { colors[st.tpl] = { ...DEF[st.tpl] }; store.set('os_colors', JSON.stringify(colors)); swatches(); draw(); });
+['#src','#med','#camp','#cont'].forEach(s => $(s).addEventListener('input', () => { link(); if(s === '#camp') store.set('os_camp', $('#camp').value); }));
+$('#guides').addEventListener('change', e => $('#frame').classList.toggle('show-guides', e.target.checked));
+
+let qt = 0;
+['#q','#tag'].forEach(s => $(s).addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => fetchPosts(true), 450); }));
+$('#more').addEventListener('click', () => { st.page++; fetchPosts(false); });
+
+$('#upPhoto').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  st.img = await loadImg(URL.createObjectURL(f)); draw();
+});
+
+$('#dl').addEventListener('click', () => {
+  cv.toBlob(b => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = `story-${st.post ? st.post.slug : 'opiniao'}-${st.tpl}.png`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+});
+/* Copiar link: os dois botões abrem o modal que pergunta o perfil (vai no utm_campaign) */
+const dlg = $('#dlg'), cleanHandle = v => v.toLowerCase().replace(/^@+/, '').replace(/[^a-z0-9._]/g, '').slice(0, 30);
+function refreshDlg(){
+  const h = $('#handle').value;
+  $('#camp').value = h;
+  $('#dlgOut').textContent = h ? link() : 'Digite o perfil para gerar o link.';
+  $('#dlgCopy').disabled = !h;
+}
+function openCopy(){
+  if(!st.post){ $('#out').textContent = 'Escolha uma matéria primeiro'; return; }
+  $('#handle').value = '';
+  $('#dlgCopy').textContent = 'Copiar link';
+  refreshDlg();
+  dlg.showModal();
+  $('#handle').focus();
+}
+['#copy','#copy2'].forEach(s => $(s).addEventListener('click', openCopy));
+$('#handle').addEventListener('input', e => { const c = cleanHandle(e.target.value); if(c !== e.target.value) e.target.value = c; refreshDlg(); });
+$('#dlgCancel').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if(e.target === dlg) dlg.close(); });
+$('#fCopy').addEventListener('submit', async e => {
+  e.preventDefault();
+  if(!$('#handle').value) return;
+  const l = link(), btn = $('#dlgCopy');
+  try{ await navigator.clipboard.writeText(l); btn.textContent = 'Copiado!'; setTimeout(() => dlg.close(), 900); }
+  catch(err){ getSelection().selectAllChildren($('#dlgOut')); btn.textContent = 'Selecionado: copie com Ctrl+C'; }
+});
+
+/* ---------- início ---------- */
+try{ const sc = JSON.parse(store.get('os_colors') || 'null'); if(sc) for(const t in DEF) Object.assign(colors[t], sc[t] || {}); }catch(e){}
+swatches();
+const savedCamp = store.get('os_camp'); if(savedCamp) $('#camp').value = savedCamp;
+$('#cont').value = 'layout-manchete';
+Promise.all([
+  document.fonts.load('700 60px Oswald'), document.fonts.load('600 40px "Source Sans 3"'), document.fonts.load('400 40px "Source Sans 3"')
+]).finally(draw);
+loadLogo();
+draw();
+fetchPosts(true);
+}
+</script>
+</body>
+</html>

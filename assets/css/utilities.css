@@ -1,0 +1,19 @@
+/* Utilitários: uma propriedade, um propósito. Use pouco; prefira componentes. */
+
+/* Esconde visualmente, mas mantém para leitores de tela */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.text-muted { color: var(--color-text-muted); }
+.self-start { align-self: flex-start; }
+.w-full     { width: 100%; }
+
+/* Só aparece no celular (até 700px) */
+@media (min-width: 701px) { .only-mobile { display: none !important; } }

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Gerador de Banners · Social Media Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&family=Oswald:wght@700&family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/hub.css">
+<script type="module" src="banner.js"></script>
+</head>
+<body class="app">
+<header class="topbar">
+  <a class="topbar__brand" href="../">Social Media Hub</a>
+  <span class="topbar__sep" aria-hidden="true">/</span>
+  <h1 class="topbar__title">Gerador de Banners</h1>
+  <p class="topbar__desc">Matérias do Opinião Socialista → post de feed 1080×1350 + link com UTM</p>
+</header>
+
+<main class="workspace">
+  <section class="pane stack workspace__browse" aria-labelledby="browseT">
+    <h2 class="pane__title" id="browseT">Matérias</h2>
+    <div class="field">
+      <label class="visually-hidden" for="q">Buscar pelo título</label>
+      <input type="search" id="q" placeholder="Buscar pelo título">
+    </div>
+    <div class="field">
+      <label class="field__label" for="tag">Editoria</label>
+      <input type="text" id="tag" placeholder="ex.: nacional" autocapitalize="none" spellcheck="false">
+      <p class="field__hint">Slug da tag. Opcional.</p>
+    </div>
+    <div class="post-list" id="list" aria-live="polite"></div>
+    <button type="button" class="btn btn--block" id="more" hidden>Carregar mais</button>
+  </section>
+
+  <section class="stage workspace__stage" aria-label="Pré-visualização do banner">
+    <div class="stage__frame" id="frame">
+      <canvas id="cv" width="1080" height="1350"></canvas>
+    </div>
+    <div class="stage__toolbar">
+      <div class="stage__actions">
+        <button type="button" class="btn" id="copy2">Copiar link</button>
+        <button type="button" class="btn btn--primary" id="dl">Baixar PNG</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane pane--flush workspace__controls" aria-label="Ajustes">
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Formato e editoria</h2></summary>
+      <div class="section__body">
+        <div class="segmented" id="format" role="group" aria-label="Formato">
+          <button type="button" data-value="retrato">Retrato 4:5</button>
+          <button type="button" data-value="quadrado">Quadrado 1:1</button>
+        </div>
+        <div class="field">
+          <label class="field__label" for="editoria">Editoria na aba</label>
+          <input type="text" id="editoria" list="editorias" autocapitalize="none" spellcheck="false" placeholder="ex.: brasil">
+          <datalist id="editorias"></datalist>
+          <p class="field__hint">Aparece como "/editoria" ao lado do logo. Editorias conhecidas trocam a cor sozinhas.</p>
+        </div>
+        <div class="field">
+          <span class="field__label" id="swEdL">Cor da editoria</span>
+          <div class="swatches" id="swEd" role="group" aria-labelledby="swEdL"></div>
+          <p class="field__hint">Usada na aba, na pílula do autor e nos destaques do título.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Acima do título</h2></summary>
+      <div class="section__body">
+        <div class="segmented" id="badgeMode" role="group" aria-label="O que aparece acima do título">
+          <button type="button" data-value="autor">Autor</button>
+          <button type="button" data-value="chamada">Chamada</button>
+          <button type="button" data-value="nenhum">Nada</button>
+        </div>
+        <div class="field" id="fAutor">
+          <label class="field__label" for="autor">Autor</label>
+          <input type="text" id="autor" maxlength="48">
+        </div>
+        <div class="field" id="fChamada" hidden>
+          <label class="field__label" for="chamada">Chamada</label>
+          <input type="text" id="chamada" maxlength="48" placeholder="ex.: Nenhuma voz pela Palestina será silenciada!">
+        </div>
+        <div class="field" id="fChamadaCor" hidden>
+          <span class="field__label" id="swChL">Cor da chamada</span>
+          <div class="swatches" id="swCh" role="group" aria-labelledby="swChL"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Título</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <label class="field__label" for="titulo">Texto</label>
+          <textarea id="titulo" rows="3"></textarea>
+          <p class="field__hint">Ponha entre [colchetes] o trecho que deve ganhar fundo na cor da editoria. Cada trecho começa numa linha nova.</p>
+        </div>
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="tSize">Tamanho</label>
+            <label class="check"><input type="checkbox" id="tAuto" checked> Automático</label>
+          </div>
+          <input type="range" id="tSize" min="48" max="130" value="96">
+          <p class="field__hint" id="tHint"></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Linha fina</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <div class="field__head">
+            <label class="field__label" for="fina">Texto</label>
+            <label class="check"><input type="checkbox" id="showFina" checked> Mostrar</label>
+          </div>
+          <textarea id="fina" rows="3"></textarea>
+        </div>
+        <div class="field">
+          <span class="field__label" id="finaCorL">Cor</span>
+          <div class="segmented" id="finaCor" role="group" aria-labelledby="finaCorL">
+            <button type="button" data-value="branco">Branco</button>
+            <button type="button" data-value="tom">Tom da editoria</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Foto</h2></summary>
+      <div class="section__body">
+        <div class="field">
+          <label class="field__label" for="px">Posição horizontal</label>
+          <input type="range" id="px" min="0" max="100" value="50">
+        </div>
+        <div class="field">
+          <label class="field__label" for="py">Posição vertical</label>
+          <input type="range" id="py" min="0" max="100" value="30">
+        </div>
+        <div class="field">
+          <label class="field__label" for="zoom">Zoom</label>
+          <input type="range" id="zoom" min="100" max="250" value="100">
+        </div>
+        <div class="field">
+          <label class="field__label" for="shade">Escurecimento</label>
+          <input type="range" id="shade" min="40" max="100" value="100">
+        </div>
+        <div class="field">
+          <label class="field__label" for="upPhoto">Trocar por um arquivo seu</label>
+          <input type="file" id="upPhoto" accept="image/*">
+        </div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary class="section__summary"><h2 class="section__title">Rodapé</h2></summary>
+      <div class="section__body">
+        <label class="check"><input type="checkbox" id="showSite" checked> Mostrar "Leia em: site"</label>
+        <div class="field">
+          <label class="field__label" for="credito">Crédito da foto</label>
+          <input type="text" id="credito" maxlength="48" placeholder="ex.: Saulo Cruz">
+          <p class="field__hint">Aparece como "Foto: nome". Vazio, não aparece.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="perfil">Perfil</label>
+          <input type="text" id="perfil" value="opiniaosocialista" autocapitalize="none" spellcheck="false">
+        </div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary class="section__summary"><h2 class="section__title">Link com UTM</h2></summary>
+      <div class="section__body">
+        <div class="split">
+          <div class="field">
+            <label class="field__label" for="src">Origem</label>
+            <select id="src"><option>instagram</option><option>facebook</option><option>whatsapp</option></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="med">Mídia</label>
+            <input type="text" id="med" value="feed">
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="camp">Campanha: @ do perfil, sem o @</label>
+          <input type="text" id="camp" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="field">
+          <label class="field__label" for="cont">Conteúdo</label>
+          <input type="text" id="cont" value="banner">
+        </div>
+        <div class="output" id="out">Escolha uma matéria</div>
+        <button type="button" class="btn btn--block" id="copy">Copiar link</button>
+      </div>
+    </details>
+  </section>
+</main>
+
+<dialog class="dialog" id="dlg" aria-labelledby="dlgT">
+  <form class="dialog__body" id="fCopy" method="dialog">
+    <h2 class="dialog__title" id="dlgT">Em qual perfil isso será compartilhado?</h2>
+    <label class="input-prefix" for="handle"><span class="input-prefix__symbol" aria-hidden="true">@</span><input id="handle" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" placeholder="nomedoperfil" aria-label="Perfil, sem o @"></label>
+    <p class="field__hint">O perfil entra no <code>utm_campaign</code>, para o GA4 mostrar quantas visitas cada perfil trouxe.</p>
+    <div class="output" id="dlgOut"></div>
+    <div class="dialog__actions">
+      <button type="button" class="btn btn--ghost" id="dlgCancel">Cancelar</button>
+      <button type="submit" class="btn btn--primary" id="dlgCopy" disabled>Copiar link</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

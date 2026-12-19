@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Links rastreáveis · Social Media Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/hub.css">
+<script type="module" src="links.js"></script>
+</head>
+<body class="app">
+<header class="topbar">
+  <a class="topbar__brand" href="../">Social Media Hub</a>
+  <span class="topbar__sep" aria-hidden="true">/</span>
+  <h1 class="topbar__title">Links rastreáveis</h1>
+  <p class="topbar__desc">Link de matéria com UTM, para saber de onde vêm os leitores</p>
+</header>
+
+<main class="workspace workspace--two">
+  <section class="pane stack workspace__browse" aria-labelledby="browseT">
+    <h2 class="pane__title" id="browseT">Matérias</h2>
+    <div class="field">
+      <label class="visually-hidden" for="q">Buscar pelo título</label>
+      <input type="search" id="q" placeholder="Buscar pelo título">
+    </div>
+    <div class="field">
+      <label class="field__label" for="tag">Editoria</label>
+      <input type="text" id="tag" placeholder="ex.: nacional" autocapitalize="none" spellcheck="false">
+      <p class="field__hint">Slug da tag. Opcional.</p>
+    </div>
+    <div class="post-list" id="list" aria-live="polite"></div>
+    <button type="button" class="btn btn--block" id="more" hidden>Carregar mais</button>
+  </section>
+
+  <section class="workspace__main">
+    <div class="flow">
+      <ol class="steps">
+        <li class="step">
+          <h2 class="step__title"><span class="step__num" aria-hidden="true">1</span> Qual matéria?</h2>
+          <div class="step__body">
+            <div class="post-summary post-summary--empty" id="summary" aria-live="polite">Escolha uma matéria na lista.</div>
+            <a class="btn btn--sm self-start only-mobile" href="#browseT">Escolher outra matéria ↓</a>
+            <div class="field">
+              <label class="field__label" for="url">Ou cole o link de uma matéria</label>
+              <input type="url" id="url" placeholder="https://www.opiniaosocialista.com.br/…" autocapitalize="none" spellcheck="false" inputmode="url">
+              <p class="field__hint" id="urlHint"></p>
+            </div>
+          </div>
+        </li>
+
+        <li class="step">
+          <h2 class="step__title" id="canaisT"><span class="step__num" aria-hidden="true">2</span> Onde você vai compartilhar?</h2>
+          <div class="step__body">
+            <div class="choices" id="canais" role="group" aria-labelledby="canaisT"></div>
+          </div>
+        </li>
+
+        <li class="step">
+          <h2 class="step__title"><span class="step__num" aria-hidden="true">3</span> Quem está compartilhando?</h2>
+          <div class="step__body">
+            <div class="field">
+              <label class="visually-hidden" for="quem">Seu @ ou o nome do núcleo</label>
+              <input type="text" id="quem" placeholder="seu @ ou o nome do núcleo" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+              <p class="field__hint" id="quemHint">Fica guardado neste navegador. Serve para saber quais perfis e núcleos trazem mais leitores.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="step">
+          <h2 class="step__title"><span class="step__num" aria-hidden="true">4</span> Seu link</h2>
+          <div class="step__body">
+            <div class="output output--lg" id="out" aria-live="polite">Escolha a matéria e onde vai compartilhar.</div>
+            <div class="cluster">
+              <button type="button" class="btn btn--primary" id="copy" disabled>Copiar link</button>
+              <a class="btn" id="share" hidden target="_blank" rel="noopener"></a>
+              <button type="button" class="btn" id="native" hidden>Compartilhar…</button>
+            </div>
+            <p class="field__hint" id="dica"></p>
+
+            <div class="field" id="msgField" hidden>
+              <label class="field__label" for="msg">Mensagem pronta</label>
+              <textarea id="msg" rows="6"></textarea>
+              <div class="cluster">
+                <button type="button" class="btn btn--sm" id="copyMsg">Copiar mensagem</button>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* ==========================================================================
+   Social Media Hub — CSS global
+   Ponto de entrada único: cada página carrega só este arquivo.
+
+   Ordem das camadas (a de baixo vence a de cima, independente de especificidade):
+     tokens      → variáveis de design (cores, espaços, tipos…)
+     reset       → normalização mínima entre navegadores
+     base        → estilo dos elementos HTML puros (body, h1, input…)
+     layout      → estrutura das páginas (cabeçalho, grade de trabalho, pilhas)
+     components  → peças reutilizáveis (.btn, .panel, .field…)
+     utilities   → ajustes pontuais de uma propriedade só
+     page        → estilos exclusivos de uma ferramenta (no <style> da página)
+
+   Documentação: docs/ui.md
+   ========================================================================== */
+
+@layer tokens, reset, base, layout, components, utilities, page;
+
+@import url("tokens.css") layer(tokens);
+@import url("reset.css") layer(reset);
+@import url("base.css") layer(base);
+@import url("layout.css") layer(layout);
+@import url("components.css") layer(components);
+@import url("utilities.css") layer(utilities);

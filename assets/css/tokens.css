@@ -1,0 +1,164 @@
+/* ==========================================================================
+   Tokens de design
+   Três níveis:
+     1. Primitivos  (--red-600, --gray-200…)  valores crus. NÃO use em componentes.
+     2. Semânticos  (--color-surface, --space-4…) o que os componentes usam.
+     3. De componente (--btn-bg…) declarados dentro do próprio componente.
+   Para mudar o visual, mexa nos semânticos. Para mudar a paleta, nos primitivos.
+   Tema claro/escuro: light-dark(claro, escuro), segue o sistema;
+   force com <html data-theme="light|dark">.
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---------- 1. Primitivos: cores ---------- */
+  --red-50:  #fdecec;
+  --red-100: #f9d2d3;
+  --red-400: #f0555a;
+  --red-500: #e2343a;
+  --red-600: #d71920; /* vermelho do jornal */
+  --red-700: #b3141a;
+  --red-900: #7a0e13; /* vinho */
+
+  --gray-0:   #ffffff;
+  --gray-50:  #f6f6f5;
+  --gray-100: #ececea;
+  --gray-200: #dddcd9;
+  --gray-300: #c6c5c1;
+  --gray-400: #a3a29c;
+  --gray-500: #85847e;
+  --gray-600: #62615b;
+  --gray-700: #44433f;
+  --gray-800: #2b2b28;
+  --gray-850: #21211f;
+  --gray-900: #181817;
+  --gray-950: #0f0f0e;
+
+  /* Cores de marca usadas nas peças (ver docs/marca.md) */
+  --brand-red:    var(--red-600);
+  --brand-wine:   var(--red-900);
+  --brand-black:  #111111;
+  --brand-yellow: #ffc72c;
+  --brand-blue:   #1f4e79;
+  --brand-green:  #1e7a3c;
+  --brand-purple: #6a2c91;
+
+  /* ---------- 2. Semânticos: cores da interface ----------
+     Princípio: a peça gerada é a protagonista. A interface é neutra
+     (cinzas quentes); o vermelho fica só na marca e nas peças. */
+  --color-bg:             light-dark(#ffffff, #191919);
+  --color-pane:           light-dark(#f7f7f5, #202020); /* colunas laterais */
+  --color-surface:        light-dark(#ffffff, #252525); /* cartões, painéis */
+  --color-surface-raised: light-dark(#ffffff, #2f2f2f); /* item escolhido, diálogo */
+  --color-surface-hover:  light-dark(rgb(55 53 47 / 0.06), rgb(255 255 255 / 0.055));
+  --color-surface-active: light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.09));
+  --color-surface-sunken: light-dark(rgb(55 53 47 / 0.05), rgb(255 255 255 / 0.04));
+  --color-field:          light-dark(#ffffff, rgb(255 255 255 / 0.04));
+
+  --color-text:       light-dark(#37352f, #e6e6e3);
+  --color-text-muted: light-dark(#73726e, #9b9a97);
+  --color-text-faint: light-dark(#a19f9a, #6f6e6b); /* só para texto decorativo */
+
+  --color-border:        light-dark(rgb(55 53 47 / 0.09), rgb(255 255 255 / 0.08));
+  --color-border-strong: light-dark(rgb(55 53 47 / 0.16), rgb(255 255 255 / 0.14));
+
+  /* Ação principal: neutra e invertida, não vermelha */
+  --color-primary:       light-dark(#2f2e2b, #e6e6e3);
+  --color-primary-hover: light-dark(#191919, #ffffff);
+  --color-on-primary:    light-dark(#ffffff, #191919);
+
+  --color-brand:   var(--red-600); /* só a marca do Hub, nunca em controles */
+  --color-danger:  light-dark(var(--red-700), var(--red-400));
+  --color-focus:   #2383e2;
+  --color-selection: rgb(35 131 226 / 0.28);
+  --color-overlay: rgb(15 15 15 / 0.6);
+
+  /* ---------- Tipografia ----------
+     Interface: uma família só (Source Sans 3), sem caixa alta.
+     Oswald (--font-display) é das peças geradas, não da interface. */
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-body:    "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-xs:  0.75rem;   /* 12px: metadados */
+  --text-sm:  0.8125rem; /* 13px: rótulos, dicas */
+  --text-md:  0.875rem;  /* 14px: base da interface */
+  --text-lg:  1rem;      /* 16px: campos no celular, títulos de painel */
+  --text-xl:  1.25rem;   /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+
+  --leading-tight:  1.2;
+  --leading-snug:   1.35;
+  --leading-normal: 1.5;
+
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --tracking-tight: -0.01em;
+
+  /* ---------- Espaçamento (base 4px) ---------- */
+  --space-1: 0.25rem; /*  4px */
+  --space-2: 0.5rem;  /*  8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem;  /* 24px */
+  --space-8: 2rem;    /* 32px */
+  --space-10: 2.5rem; /* 40px */
+
+  /* ---------- Forma ---------- */
+  --radius-sm:   6px;
+  --radius-md:   10px;
+  --radius-lg:   14px;
+  --radius-full: 999px;
+
+  --border-w: 1px;
+
+  --shadow-sm: 0 1px 2px rgb(15 15 15 / 0.08);
+  --shadow-md: 0 4px 16px rgb(15 15 15 / 0.1);
+  --shadow-lg: 0 16px 48px rgb(15 15 15 / 0.3);
+
+  /* ---------- Controles ---------- */
+  --control-h:    2.25rem; /* 36px com mouse; 44px em tela de toque (abaixo) */
+  --control-h-sm: 1.75rem; /* 28px com mouse; 36px em tela de toque */
+  --field-font:   var(--text-md);
+  --focus-ring:   2px solid var(--color-focus);
+  --focus-offset: 2px;
+
+  /* ---------- Movimento ---------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* ---------- Camadas (z-index) ---------- */
+  --z-sticky: 10;
+  --z-dialog: 100;
+
+  /* ---------- Layout ---------- */
+  --page-gutter: max(3vw, var(--space-4));
+  --topbar-h:    3rem;
+  --sidebar-w:   18rem;   /* 288px: coluna da lista de matérias */
+  --controls-w:  20rem;   /* 320px: coluna de ajustes */
+}
+
+/* Tela de toque: alvos maiores e campos com 16px (evita zoom no iOS) */
+@media (pointer: coarse) {
+  :root {
+    --control-h:    2.75rem;
+    --control-h-sm: 2.25rem;
+    --field-font:   var(--text-lg);
+  }
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+  }
+}

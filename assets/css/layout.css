@@ -1,0 +1,163 @@
+/* Estrutura das páginas e primitivas de composição. */
+
+/* ---------- Casca do aplicativo: barra fina no topo + área de trabalho ----------
+   No desktop ocupa a tela inteira e cada coluna rola sozinha. */
+.app {
+  display: grid;
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-w) solid var(--color-border);
+  background: var(--color-bg);
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+/* Única aparição do vermelho na interface: um selo pequeno */
+.topbar__brand::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--color-brand);
+}
+
+.topbar__sep { color: var(--color-text-faint); }
+.topbar__title { font-size: inherit; font-weight: var(--weight-medium); }
+.topbar__desc { overflow: hidden; margin-left: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); text-overflow: ellipsis; }
+
+/* ---------- Área de trabalho: lista | peça | ajustes ---------- */
+.workspace {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--controls-w);
+  grid-template-areas: "browse stage controls";
+  min-height: 0;
+}
+.workspace > * { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Coluna lateral: fundo levemente diferente, sem caixa nem sombra */
+.pane {
+  padding: var(--space-4);
+  background: var(--color-pane);
+}
+.pane--flush { padding-block: 0; }
+.pane__title { font-size: var(--text-md); }
+
+.workspace__browse   { grid-area: browse; border-right: var(--border-w) solid var(--color-border); }
+.workspace__stage    { grid-area: stage; }
+.workspace__controls { grid-area: controls; border-left: var(--border-w) solid var(--color-border); }
+
+@media (max-width: 1100px) {
+  .app { height: auto; }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) var(--controls-w);
+    grid-template-areas: "stage controls" "browse browse";
+  }
+  .workspace > * { overflow: visible; }
+  .workspace__browse { border-right: 0; border-top: var(--border-w) solid var(--color-border); }
+}
+
+@media (max-width: 700px) {
+  .topbar__desc { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "controls" "browse";
+  }
+  .workspace__controls { border-left: 0; border-top: var(--border-w) solid var(--color-border); }
+}
+
+/* ---------- Primitivas de composição ---------- */
+
+/* Pilha vertical com espaçamento uniforme. Ajuste com --stack-gap. */
+.stack { display: flex; flex-direction: column; gap: var(--stack-gap, var(--space-3)); }
+
+/* Itens em linha que quebram. Ajuste com --cluster-gap. */
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cluster-gap, var(--space-2)); }
+
+/* Colunas iguais que viram uma só quando falta espaço. */
+.split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--split-min, 7rem)), 1fr));
+  gap: var(--split-gap, var(--space-3));
+}
+
+/* ---------- Página de conteúdo (ex.: início do Hub) ----------
+   Coluna central com largura de leitura; rola com a página. */
+.page {
+  width: min(100% - 2 * var(--space-6), 60rem);
+  margin-inline: auto;
+  padding-block: var(--space-10) var(--space-10);
+}
+
+.page__header { display: flex; flex-direction: column; gap: var(--space-2); margin-bottom: var(--space-8); }
+
+.page__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+}
+/* mesmo selo vermelho da barra do topo */
+.page__title::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 4px;
+  background: var(--color-brand);
+}
+
+.page__lead { max-width: 40rem; color: var(--color-text-muted); font-size: var(--text-lg); line-height: var(--leading-normal); }
+
+.page__footer {
+  margin-top: var(--space-10);
+  padding-top: var(--space-4);
+  border-top: var(--border-w) solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 700px) {
+  .page { padding-block: var(--space-6); }
+  .page__header { margin-bottom: var(--space-6); }
+}
+
+/* ---------- Área de trabalho em duas colunas: lista | conteúdo ----------
+   Para ferramentas sem peça visual (ex.: links rastreáveis). */
+.workspace--two {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-areas: "browse main";
+}
+.workspace__main { grid-area: main; }
+
+/* Coluna de leitura dentro da área principal */
+.flow {
+  width: min(100% - 2 * var(--space-6), 42rem);
+  margin-inline: auto;
+  padding-block: var(--space-8) var(--space-10);
+}
+
+@media (max-width: 1100px) {
+  .workspace--two { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); grid-template-areas: "browse main"; }
+  .workspace--two .workspace__browse { border-top: 0; border-right: var(--border-w) solid var(--color-border); }
+}
+@media (max-width: 700px) {
+  .workspace--two { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "browse"; }
+  .workspace--two .workspace__browse { border-right: 0; border-top: var(--border-w) solid var(--color-border); }
+  .flow { width: min(100% - 2 * var(--space-4), 42rem); padding-block: var(--space-5) var(--space-8); }
+}

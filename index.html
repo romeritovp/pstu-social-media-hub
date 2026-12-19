@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Social Media Hub</title>
+<meta name="description" content="Peças para as redes a partir das matérias do Opinião Socialista: banners, stories, links rastreáveis e QR Codes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/hub.css">
+</head>
+<body>
+<main class="page">
+  <header class="page__header">
+    <h1 class="page__title">Social Media Hub</h1>
+    <p class="page__lead">Peças prontas para as redes a partir das matérias do Opinião Socialista. Escolha a matéria, ajuste o texto e baixe.</p>
+  </header>
+
+  <ul class="tool-grid" aria-label="Ferramentas">
+    <li>
+      <a class="tool-card" href="banner/">
+        <div class="tool-card__media">
+          <span class="tool-card__placeholder" aria-hidden="true">assets/img/home/banner.webp<br>800×600</span>
+          <img src="assets/img/home/banner.webp" alt="" width="800" height="600" loading="lazy">
+        </div>
+        <div class="tool-card__body">
+          <h2 class="tool-card__title">Gerar banner <span class="tool-card__go" aria-hidden="true">→</span></h2>
+          <p class="tool-card__desc">Post de feed com foto, editoria, título e linha fina.</p>
+          <p class="tool-card__meta">1080×1350 ou 1080×1080 · PNG</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="tool-card" href="story/">
+        <div class="tool-card__media">
+          <span class="tool-card__placeholder" aria-hidden="true">assets/img/home/story.webp<br>800×600</span>
+          <img src="assets/img/home/story.webp" alt="" width="800" height="600" loading="lazy">
+        </div>
+        <div class="tool-card__body">
+          <h2 class="tool-card__title">Gerar story <span class="tool-card__go" aria-hidden="true">→</span></h2>
+          <p class="tool-card__desc">Story vertical com chamada para o link da matéria.</p>
+          <p class="tool-card__meta">1080×1920 · PNG</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="tool-card" href="links/">
+        <div class="tool-card__media">
+          <span class="tool-card__placeholder" aria-hidden="true">assets/img/home/links.webp<br>800×600</span>
+          <img src="assets/img/home/links.webp" alt="" width="800" height="600" loading="lazy">
+        </div>
+        <div class="tool-card__body">
+          <h2 class="tool-card__title">Links rastreáveis <span class="tool-card__go" aria-hidden="true">→</span></h2>
+          <p class="tool-card__desc">Link de qualquer matéria pronto para cada rede, para saber de onde vêm os leitores.</p>
+          <p class="tool-card__meta">WhatsApp, Instagram, Facebook…</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="tool-card" href="qrcode/">
+        <div class="tool-card__media">
+          <span class="tool-card__placeholder" aria-hidden="true">assets/img/home/qrcode.webp<br>800×600</span>
+          <img src="assets/img/home/qrcode.webp" alt="" width="800" height="600" loading="lazy">
+        </div>
+        <div class="tool-card__body">
+          <h2 class="tool-card__title">QR Code <span class="tool-card__go" aria-hidden="true">→</span></h2>
+          <p class="tool-card__desc">QR Code de qualquer link (matéria, formulário, grupo) para cartazes, panfletos e o jornal.</p>
+          <p class="tool-card__meta">PNG e SVG</p>
+        </div>
+      </a>
+    </li>
+  </ul>
+
+  <footer class="page__footer">
+    Conteúdo de <a href="https://www.opiniaosocialista.com.br">opiniaosocialista.com.br</a>.
+  </footer>
+</main>
+<script>
+// Capa ainda não criada: esconde a imagem quebrada e deixa aparecer o nome do arquivo esperado.
+document.querySelectorAll('.tool-card__media img').forEach(img => {
+  const hide = () => { img.hidden = true; };
+  if (img.complete && !img.naturalWidth) hide(); else img.addEventListener('error', hide);
+});
+</script>
+</body>
+</html>

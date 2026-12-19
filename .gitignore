@@ -1,0 +1,15 @@
+# Segredos — nunca versionar
+config.php
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Local: dumps da API e testes
+debug/
+.tmp-preview/
