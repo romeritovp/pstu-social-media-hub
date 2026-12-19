@@ -39,7 +39,7 @@ config.php            → segredos, fora do git
 - O texto das peças é **escolhido pela pessoa** (título, trechos); a ferramenta sugere, não decide.
 - Preferências da pessoa (cores, campanha) ficam em `localStorage`, sempre com try/catch.
 - **Interface: só com o CSS global** (`docs/ui.md`). Use tokens semânticos e componentes existentes; nada de hex solto, `style=""` ou `!important`. Estilo exclusivo de uma ferramenta vai em `@layer page`. Estado por atributo ARIA, não por classe.
-- **Visual sóbrio: a peça é a protagonista.** Interface neutra; vermelho só no selo da marca e nas peças, nunca em botões ou seleção.
+- **Visual sóbrio: a peça é a protagonista.** Interface neutra; vermelho só no ícone do Hub e nas peças, nunca em botões ou seleção.
 - Acessibilidade: alvos de 44px em tela de toque, foco visível, todo controle com rótulo, `type="button"` nos botões, funciona no celular.
 - Proxy: validar e sanitizar todo parâmetro, manter a lista de hosts permitidos para imagens, nunca virar proxy aberto.
 

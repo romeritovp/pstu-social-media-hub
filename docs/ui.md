@@ -13,7 +13,7 @@ Este documento trata da **interface do Hub** (telas, botões, formulários). As 
 **A peça gerada é a protagonista; a interface fica em silêncio.**
 
 - Interface **neutra**: cinzas quentes, quase sem bordas, sem sombras pesadas. Colunas laterais encostadas na tela, sem caixas flutuantes.
-- **Vermelho fora da interface.** Ele aparece só no selo da marca (barra do topo) e nas peças. Botões, seleção e foco não são vermelhos.
+- **Vermelho fora da interface.** Ele aparece só no ícone do Hub (`assets/marca/hub-icone.svg`, na barra do topo, no título da página inicial e no favicon, via token `--brand-icon`) e nas peças. Botões, seleção e foco não são vermelhos.
 - **Ação principal neutra e invertida** (escura no tema claro, clara no escuro). Uma por área.
 - **Seleção = fundo um tom acima**, não cor.
 - **Tipografia contida:** uma família na interface (Source Sans 3), sem caixa alta, base de 14px, hierarquia por peso. Oswald é das peças, não da interface.

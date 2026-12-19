@@ -46,7 +46,15 @@ O vermelho de editoria (`#b62d25`) é mais fechado que o vermelho do logo (`#d71
 | Source Serif 4 | `/editoria` na aba e linha fina do banner |
 | Montserrat 500/600 | Rodapé e pílula do autor do banner |
 
-## Logo
+## Identidade do Hub
+
+O próprio Hub tem identidade separada da do jornal:
+
+- **Ícone:** `assets/marca/hub-icone.svg` (quadrado com degradê vermelho `#ad0025 → #f00000 → #f03800` e a forma branca). Usado no favicon, na barra do topo e no título da página inicial.
+- **Imagem de compartilhamento (OG):** `assets/img/og.jpg`, 1200×630, para a página inicial.
+- **Capas das ferramentas:** `assets/img/home/<ferramenta>.jpg`, 800×600. São as capas dos cards da página inicial e também a imagem OG da página de cada ferramenta.
+
+## Logo do jornal
 
 `assets/marca/os_logo.svg` (Opinião Socialista). O emblema circular sozinho ("O" com a faixa SOCIALISTA) está em `assets/marca/os_emblema.svg`, usado na pílula do autor. Pode ser usado na cor original ou tingido de uma cor sólida. Fica num selo centralizado no topo. Sem o arquivo, cai para o texto "OPINIÃO SOCIALISTA" em Oswald 700.
 

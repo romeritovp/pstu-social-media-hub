@@ -10,7 +10,8 @@
 
 1. Envie todos os arquivos do repositório por FTP ou pelo gerenciador de arquivos do cPanel/hPanel (pode ser uma subpasta, ex.: `/hub/`).
 2. No servidor, copie `config.example.php` para `config.php` e preencha `CONTENT_KEY`.
-3. Abra o endereço: a página inicial lista as ferramentas. Entre em `/banner/`, `/story/`, `/links/` e `/qrcode/` e confira se as matérias carregam.
+3. **Imagens de compartilhamento:** as tags `og:image` usam caminhos relativos. Facebook, WhatsApp e X exigem endereço completo; quando o domínio estiver definido, troque `assets/img/…` por `https://seu-dominio/assets/img/…` nas 5 páginas e teste no [depurador do Facebook](https://developers.facebook.com/tools/debug/).
+4. Abra o endereço: a página inicial lista as ferramentas. Entre em `/banner/`, `/story/`, `/links/` e `/qrcode/` e confira se as matérias carregam.
 
 ## Atualizações
 

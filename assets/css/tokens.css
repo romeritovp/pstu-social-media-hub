@@ -36,6 +36,7 @@
   --gray-950: #0f0f0e;
 
   /* Cores de marca usadas nas peças (ver docs/marca.md) */
+  --brand-icon:   url("../marca/hub-icone.svg");  /* relativo a assets/css/ */
   --brand-red:    var(--red-600);
   --brand-wine:   var(--red-900);
   --brand-black:  #111111;
